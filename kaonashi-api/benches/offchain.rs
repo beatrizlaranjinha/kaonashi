@@ -12,7 +12,7 @@ use kaonashi_api::{
     merkle::{hash_leaf, merkle_proof, merkle_root, verify_merkle_proof},
 };
 
-const BATCH_SIZES: [usize; 3] = [10, 25, 50, 75, 100, 200];
+const BATCH_SIZES: [usize; 7] = [2, 10, 25, 50, 75, 100, 200];
 
 fn proving_key_path(batch_size: usize) -> String {
     format!("data/groth16/batch{}_proving_key.bin", batch_size)

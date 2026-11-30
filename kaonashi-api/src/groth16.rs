@@ -30,7 +30,9 @@ pub const SUPPORTED_GROTH16_BATCH_SIZES: &[usize] = &[2, 10, 25, 50, 75, 100, 20
 
 fn proving_key_path(batch_size: usize) -> Result<String, String> {
     match batch_size {
-        2 | 10 | 50 | 100 => Ok(format!("data/groth16/batch{}_proving_key.bin", batch_size)),
+        2 | 10 | 25 | 50 | 75 | 100 | 200 => {
+            Ok(format!("data/groth16/batch{}_proving_key.bin", batch_size))
+        }
         _ => Err(format!(
             "Unsupported Groth16 batch size: {}. Supported sizes: {:?}",
             batch_size, SUPPORTED_GROTH16_BATCH_SIZES
@@ -455,6 +457,16 @@ mod tests {
     use crate::merkle::hash_leaf;
 
     use ark_relations::r1cs::ConstraintSystem;
+
+    #[test]
+    fn every_supported_batch_size_has_a_proving_key_path() {
+        for batch_size in SUPPORTED_GROTH16_BATCH_SIZES {
+            assert_eq!(
+                proving_key_path(*batch_size).expect("supported proving-key path"),
+                format!("data/groth16/batch{}_proving_key.bin", batch_size)
+            );
+        }
+    }
 
     fn build_test_circuit(leaves: &[String], root: &str) -> BatchCircuit {
         let leaf_hashes = leaves

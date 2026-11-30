@@ -18,9 +18,12 @@ You can run just one group with a Criterion filter:
 cargo bench --bench offchain -- merkle
 cargo bench --bench offchain -- groth16
 
-The Groth16 benchmark needs the proving-key file at data/groth16/batch10_proving_key.bin. 
-It measures proof generation and verification, not trusted setup. 
-Expect it to take a while: proof-generation measurements run for about 30 seconds. Results are saved under target/criterion/.
+`python3 benchmark_groth16.py` generates any missing proving keys for batch
+sizes `2, 10, 25, 50, 75, 100, 200` and runs the Groth16 benchmark group.
+Setup is outside the measurement and can take a long time. The benchmark
+measures proof generation and verification, not trusted setup; proof-generation
+measurements run for about 30 seconds per case. Results are saved under
+`target/criterion/`.
 
 cargo bench --bench merkle -- benchmarks Merkle
 cargo bench --bench offchain -- groth16 -- benchmarks Groth16

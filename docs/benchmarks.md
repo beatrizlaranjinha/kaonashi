@@ -1,8 +1,7 @@
 # Benchmarking Kaonashi
 
 This guide covers the Criterion off-chain benchmarks, the optional localnet
-rollup measurements, and the code/setup changes required to add Groth16 batch
-sizes beyond the currently supported `10`, `50`, and `100`.
+rollup measurements, and the available Groth16 batch sizes.
 
 Run API commands from `kaonashi-api/`.
 
@@ -32,8 +31,8 @@ no proving key or on-chain verifier is needed.
 `benches/offchain.rs` runs Merkle construction, proof-generation, and
 proof-verification benchmarks for each value in `BATCH_SIZES`. 
 
-That array currently contains `[10, 50, 100]`. 
-It also benchmarks Groth16 proof generation and local verification for those sizes.
+That array contains `[2, 10, 25, 50, 75, 100, 200]`. It also benchmarks
+Groth16 proof generation and local verification for those sizes.
 
 ```sh
 cargo bench --bench offchain
@@ -44,7 +43,14 @@ Criterion filters can run one group:
 ```sh
 cargo bench --bench offchain -- merkle
 cargo bench --bench offchain -- groth16
+python3 benchmark_groth16.py
 ```
+
+The runner creates a missing proving key for each supported size, then runs the
+Groth16 Criterion group. Setup is intentionally outside the timed benchmark and
+may take a long time, especially for larger sizes. Existing proving keys are
+reused; the setup generator refuses to overwrite them. To run the group after
+the keys have been generated, use `cargo bench --bench offchain -- groth16`.
 
 The Groth16 cases load `data/groth16/batch{N}_proving_key.bin` before timing.
 
@@ -136,11 +142,11 @@ size gate before generating its proving/verifying keys:
    Check on-chain compute-unit use, transaction size/limits, proof-generation
    time, and proving-key memory before treating a larger size as usable.
 
-The circuit shape fixes the number of private Merkle leaves. Thus adding an
-entry only to the Criterion `BATCH_SIZES` array is not sufficient: the API,
-test utility, setup generator, proving key, contract module, and on-chain key
-selection must all agree. Keep the sizes in sync and use a distinct setup/key
-for every new fixed batch size.
+The circuit shape fixes the number of private Merkle leaves. Benchmark support
+for a size does not automatically make it available for on-chain rollups: the
+API, test utility, setup generator, proving key, contract module, and on-chain
+key selection must all agree before using that size on-chain. Keep the sizes in
+sync and use a distinct setup/key for every fixed batch size.
 
 After adding a supported size, run:
 
