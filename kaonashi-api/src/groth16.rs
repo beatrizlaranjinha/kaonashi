@@ -26,7 +26,7 @@ use std::{
 // Fixed Groth16 configuration
 // ============================================================================
 
-pub const SUPPORTED_GROTH16_BATCH_SIZES: &[usize] = &[2, 10, 50, 100];
+pub const SUPPORTED_GROTH16_BATCH_SIZES: &[usize] = &[2, 10, 25, 50, 75, 100, 200];
 
 fn proving_key_path(batch_size: usize) -> Result<String, String> {
     match batch_size {

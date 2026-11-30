@@ -49,14 +49,25 @@ fn verifying_key_path(batch_size: usize) -> String {
         2 => { "../kaonashi-smart-contract/programs/projeto-kaonashi/src/groth16_verifying_key_2.rs"
             .to_string()
         }
-        10 => "../kaonashi-smart-contract/programs/projeto-kaonashi/src/groth16_verifying_key.rs"
-            .to_string(),
+        10 => {"../kaonashi-smart-contract/programs/projeto-kaonashi/src/groth16_verifying_key.rs"
+            .to_string()
+        }
+        25 => {"../kaonashi-smart-contract/programs/projeto-kaonashi/src/groth16_verifying_key_25.rs"
+            .to_string()
+        }
         50 => {
             "../kaonashi-smart-contract/programs/projeto-kaonashi/src/groth16_verifying_key_50.rs"
                 .to_string()
         }
+        75 => {"../kaonashi-smart-contract/programs/projeto-kaonashi/src/groth16_verifying_key_75s"
+            .to_string()
+        }
         100 => {
             "../kaonashi-smart-contract/programs/projeto-kaonashi/src/groth16_verifying_key_100.rs"
+                .to_string()
+        }
+        200 => {
+            "../kaonashi-smart-contract/programs/projeto-kaonashi/src/groth16_verifying_key_200.rs"
                 .to_string()
         }
         _ => unreachable!("validated batch size"),
