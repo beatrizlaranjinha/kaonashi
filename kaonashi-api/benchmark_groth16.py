@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 API_DIR = Path(__file__).resolve().parent
-BATCH_SIZES = (2, 10, 25, 50, 75, 100, 200)
+BATCH_SIZES = (2, 10, 25, 50, 75, 100, 150)
 
 
 def main() -> None:

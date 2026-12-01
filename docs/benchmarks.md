@@ -31,7 +31,7 @@ no proving key or on-chain verifier is needed.
 `benches/offchain.rs` runs Merkle construction, proof-generation, and
 proof-verification benchmarks for each value in `BATCH_SIZES`. 
 
-That array contains `[2, 10, 25, 50, 75, 100, 200]`. It also benchmarks
+That array contains `[2, 10, 25, 50, 75, 100, 150]`. It also benchmarks
 Groth16 proof generation and local verification for those sizes.
 
 ```sh
@@ -45,6 +45,26 @@ cargo bench --bench offchain -- merkle
 cargo bench --bench offchain -- groth16
 python3 benchmark_groth16.py
 ```
+
+By default, the Groth16 benchmark sets up and runs every supported batch size
+sequentially. To run just one size, set `KAONASHI_BENCH_BATCH`; for example:
+
+```sh
+KAONASHI_BENCH_BATCH=150 cargo bench --bench offchain -- groth16
+```
+
+To run every size in a separate process, execute one Cargo command per size:
+
+```sh
+for size in 2 10 25 50 75 100 150; do
+  KAONASHI_BENCH_BATCH="$size" cargo bench --bench offchain -- groth16
+done
+```
+
+The environment variable limits Groth16 setup to the selected size, while the
+Criterion filter selects the group to measure. Each command starts a separate
+benchmark process, allowing the operating system to reclaim its memory when
+that process exits. Batch 150 can still require substantial memory by itself.
 
 The runner creates a missing proving key for each supported size, then runs the
 Groth16 Criterion group. Setup is intentionally outside the timed benchmark and

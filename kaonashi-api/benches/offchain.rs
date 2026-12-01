@@ -12,7 +12,7 @@ use kaonashi_api::{
     merkle::{hash_leaf, merkle_proof, merkle_root, verify_merkle_proof},
 };
 
-const BATCH_SIZES: [usize; 7] = [2, 10, 25, 50, 75, 100, 200];
+const BATCH_SIZES: [usize; 7] = [2, 10, 25, 50, 75, 100, 150];
 
 fn proving_key_path(batch_size: usize) -> String {
     format!("data/groth16/batch{}_proving_key.bin", batch_size)
@@ -45,6 +45,25 @@ fn hash_bytes(value: &str) -> [u8; 32] {
     Hash::from_str(value)
         .unwrap_or_else(|error| panic!("Invalid Merkle hash {}: {}", value, error))
         .to_bytes()
+}
+
+fn groth16_batch_sizes() -> Vec<usize> {
+    match std::env::var("KAONASHI_BENCH_BATCH") {
+        Ok(value) => {
+            let batch_size = value.parse::<usize>().unwrap_or_else(|error| {
+                panic!("Invalid KAONASHI_BENCH_BATCH value '{}': {}", value, error)
+            });
+            assert!(
+                BATCH_SIZES.contains(&batch_size),
+                "Unsupported Groth16 benchmark batch size {}. Supported sizes: {:?}",
+                batch_size,
+                BATCH_SIZES
+            );
+            vec![batch_size]
+        }
+        Err(std::env::VarError::NotPresent) => BATCH_SIZES.to_vec(),
+        Err(error) => panic!("Failed to read KAONASHI_BENCH_BATCH: {}", error),
+    }
 }
 
 // ============================================================================
@@ -104,7 +123,7 @@ fn bench_merkle(c: &mut Criterion) {
 // ============================================================================
 
 fn bench_groth16(c: &mut Criterion) {
-    for batch_size in BATCH_SIZES {
+    for batch_size in groth16_batch_sizes() {
         println!(
             "\nLoading Groth16 proving key for batch {} OUTSIDE Criterion measurement...",
             batch_size
@@ -198,8 +217,7 @@ fn bench_groth16(c: &mut Criterion) {
         group.finish();
 
         // `proving_key`, the prepared VK and the proof are dropped here before
-        // the next batch size is loaded. This is important for batch 100
-        // because its proving key is roughly 1.5 GB.
+        // the next batch size is loaded.
     }
 }
 

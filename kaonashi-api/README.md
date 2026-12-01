@@ -1,37 +1,61 @@
 
-BenchMark Notes
+# Kaonashi API
 
+Run API commands from this directory.
 
-cd  $PROJect/kaonashi/kaonashi-api
+## Off-chain benchmarks
 
-Off-chain benchmarks
-Merkle tree construction, proof generation, and proof verification:
+Run the standalone Merkle suite:
 
+```sh
 cargo bench --bench merkle
+```
 
-The off-chain suite, which also benchmarks Groth16 proof generation and verification:
+Run the combined off-chain suite or filter it to one benchmark group:
+
+```sh
 cargo bench --bench offchain
-
-
-You can run just one group with a Criterion filter:
-
 cargo bench --bench offchain -- merkle
 cargo bench --bench offchain -- groth16
+```
 
-`python3 benchmark_groth16.py` generates any missing proving keys for batch
-sizes `2, 10, 25, 50, 75, 100, 200` and runs the Groth16 benchmark group.
-Setup is outside the measurement and can take a long time. The benchmark
-measures proof generation and verification, not trusted setup; proof-generation
-measurements run for about 30 seconds per case. Results are saved under
+The Groth16 suite supports batch sizes `2, 10, 25, 50, 75, 100, 150`.
+To run one Groth16 batch size in its own benchmark process, set
+`KAONASHI_BENCH_BATCH`. For example:
+
+```sh
+KAONASHI_BENCH_BATCH=150 cargo bench --bench offchain -- groth16
+```
+
+To run each supported size in a separate process:
+
+```sh
+for size in 2 10 25 50 75 100 150; do
+  KAONASHI_BENCH_BATCH="$size" cargo bench --bench offchain -- groth16
+done
+```
+
+Without `KAONASHI_BENCH_BATCH`, the Groth16 benchmark runs every supported
+size in sequence. The variable limits Groth16 setup to the selected size;
+Criterion filters select which benchmark group is measured. Each command above
+starts a separate benchmark process, so the operating system can reclaim its
+memory when that process exits. Batch 150 may still require substantial memory
+on its own.
+
+The proving key is loaded and a verification proof is prepared outside the
+timed measurement. Trusted setup is not benchmarked. Results are saved under
 `target/criterion/`.
 
-cargo bench --bench merkle -- benchmarks Merkle
-cargo bench --bench offchain -- groth16 -- benchmarks Groth16
+To generate any missing proving keys before benchmarking, run:
 
-cargo bench --bench offchain -- "groth16/batch_100"
+```sh
+python3 benchmark_groth16.py
+```
 
-Note: the current offchain benchmarkoffchain.rs may only enables batch size 10. check this
+## API batch size
 
-change batch size - runthe APi with the configured number
-cd kaonashi-api
+Set `KAONASHI_BATCH_SIZE` when running the API, for example:
+
+```sh
 KAONASHI_BATCH_SIZE=2 cargo run --bin main
+```

@@ -66,8 +66,8 @@ fn verifying_key_path(batch_size: usize) -> String {
             "../kaonashi-smart-contract/programs/projeto-kaonashi/src/groth16_verifying_key_100.rs"
                 .to_string()
         }
-        200 => {
-            "../kaonashi-smart-contract/programs/projeto-kaonashi/src/groth16_verifying_key_200.rs"
+        150 => {
+            "../kaonashi-smart-contract/programs/projeto-kaonashi/src/groth16_verifying_key_150.rs"
                 .to_string()
         }
         _ => unreachable!("validated batch size"),
