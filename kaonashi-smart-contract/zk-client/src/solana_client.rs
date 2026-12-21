@@ -10,7 +10,7 @@ use anchor_client::{
 };
 use anyhow::Result;
 
-pub const PROGRAM_ID: &str = "4ybufDXMBSQpQ6kxGqEud9afLC9ayoN925Fk6SkAJxx7";
+pub const PROGRAM_ID: &str = "886RvfUCy8VcdJaU4fLkJdBKx644H7fz1h2xbbyE95Yb";
 
 pub type KaonashiProgram = Program<Rc<Keypair>>;
 

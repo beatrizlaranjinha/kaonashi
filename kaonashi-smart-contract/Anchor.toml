@@ -6,7 +6,7 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-projeto_kaonashi = "4ybufDXMBSQpQ6kxGqEud9afLC9ayoN925Fk6SkAJxx7"
+projeto_kaonashi = "886RvfUCy8VcdJaU4fLkJdBKx644H7fz1h2xbbyE95Yb"
 
 [registry]
 url = "https://api.apr.dev"

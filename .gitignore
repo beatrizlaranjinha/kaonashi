@@ -30,3 +30,7 @@ wallet.json
 # IDE
 .vscode/
 .idea/
+
+# Solana local validator
+test-ledger/
+**/test-ledger/
