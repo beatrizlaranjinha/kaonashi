@@ -1,0 +1,39 @@
+# Run on a trusted Linux x86_64 machine with ample RAM and disk.
+# Host network is intentional: Kaonashi's Solana RPC and API currently use
+# 127.0.0.1. Only a single container needs these services.
+services:
+  kaonashi:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    platform: linux/amd64
+    network_mode: host
+    init: true
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    working_dir: /workspace
+    volumes:
+      - .:/source:ro
+      - ./docker-results:/results
+      - kaonashi-work:/workspace
+      - cargo-registry:/root/.cargo/registry
+      - cargo-git:/root/.cargo/git
+    environment:
+      OFFCHAIN_SIZES: ${OFFCHAIN_SIZES:-2 10 25 50 75 100 150}
+      ONCHAIN_SIZES: ${ONCHAIN_SIZES:-10 50 100 150}
+      RUN_MERKLE: ${RUN_MERKLE:-1}
+      RUN_OFFCHAIN: ${RUN_OFFCHAIN:-1}
+      RUN_ONCHAIN: ${RUN_ONCHAIN:-1}
+      ONCHAIN_REPETITIONS: ${ONCHAIN_REPETITIONS:-1}
+      ENABLE_ONCHAIN_150: ${ENABLE_ONCHAIN_150:-1}
+      CONTINUE_ON_ERROR: ${CONTINUE_ON_ERROR:-1}
+      DECADE_ID: ${DECADE_ID:-2}
+      CARGO_BUILD_JOBS: ${CARGO_BUILD_JOBS:-2}
+      RUST_BACKTRACE: "1"
+
+volumes:
+  kaonashi-work:
+  cargo-registry:
+  cargo-git:

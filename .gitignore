@@ -57,3 +57,10 @@ kaonashi-smart-contract/programs/projeto-kaonashi/src/old_groth16_keys/
 # ============================================================
 
 **/target/
+
+# Docker benchmark results
+/docker-results/
+
+# Solana local validator
+test-ledger/
+**/test-ledger/
