@@ -1,0 +1,28 @@
+# Portainer Standalone image: source code embedded in the image (no /source bind mount).
+# The private program keypair, voter wallets and proving keys are generated at runtime
+# in the kaonashi-results volume, not committed to or baked into this image.
+FROM solanafoundation/anchor:v0.32.1
+
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      ca-certificates curl jq git rsync procps coreutils \
+      build-essential pkg-config libssl-dev clang libclang-dev \
+      cmake protobuf-compiler libudev-dev python3 python3-matplotlib \
+    && rm -rf /var/lib/apt/lists/*
+RUN rustup toolchain install 1.89.0 --profile minimal && rustup default 1.89.0
+
+ENV CARGO_INCREMENTAL=0 \
+    CARGO_BUILD_JOBS=2 \
+    RUST_BACKTRACE=1 \
+    HOME=/root
+
+# Source is part of the OCI image. No external checkout or bind mount is needed.
+COPY . /source
+RUN test -s /source/docker/run_all.sh \
+    && test -s /source/kaonashi-api/benches/offchain.rs \
+    && test -s /source/kaonashi-api/src/bin/generate_groth16_setup.rs \
+    && test -s /source/docker/portainer/results_server.py \
+    && chmod +x /source/docker/portainer/entrypoint.sh
+WORKDIR /workspace
+ENTRYPOINT ["/bin/bash", "/source/docker/portainer/entrypoint.sh"]

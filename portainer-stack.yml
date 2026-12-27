@@ -1,0 +1,56 @@
+# Upload ONLY this YML in Portainer Standalone > Stacks > Add stack > Upload.
+# PREREQUISITE: image is already published at ghcr.io and publicly readable
+# (or an authenticated GHCR registry has been configured in Portainer).
+# No `build:` and no host-relative `.:/source` bind mounts.
+services:
+  benchmarks:
+    image: ghcr.io/beatrizlaranjinha/kaonashi-benchmarks:groth16
+    platform: linux/amd64
+    pull_policy: always
+    network_mode: host
+    init: true
+    restart: "no"
+    working_dir: /workspace
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    volumes:
+      - kaonashi_results:/results
+      - kaonashi_work:/workspace
+      - cargo_registry:/root/.cargo/registry
+      - cargo_git:/root/.cargo/git
+    environment:
+      OFFCHAIN_SIZES: "2 10 25 50 75 100 150"
+      ONCHAIN_SIZES: "10 50 100 150"
+      RUN_MERKLE: "1"
+      RUN_OFFCHAIN: "1"
+      RUN_ONCHAIN: "1"
+      ENABLE_ONCHAIN_150: "1"
+      CONTINUE_ON_ERROR: "1"
+      ONCHAIN_REPETITIONS: "1"
+      DECADE_ID: "2"
+      CARGO_BUILD_JOBS: "2"
+      RUST_BACKTRACE: "1"
+
+  resultados:
+    image: ghcr.io/beatrizlaranjinha/kaonashi-benchmarks:groth16
+    platform: linux/amd64
+    pull_policy: always
+    entrypoint: ["python3", "/source/docker/portainer/results_server.py"]
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    volumes:
+      - kaonashi_results:/results:ro
+    environment:
+      RESULTS_USER: "kaonashi"
+      # Supply this variable in Portainer when deploying the stack (12+ chars).
+      RESULTS_PASSWORD: ${RESULTS_PASSWORD:?Defina RESULTS_PASSWORD no Portainer, minimo 12 caracteres}
+      RESULTS_PORT: "8787"
+
+volumes:
+  kaonashi_results:
+  kaonashi_work:
+  cargo_registry:
+  cargo_git:
