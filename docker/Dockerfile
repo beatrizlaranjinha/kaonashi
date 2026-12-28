@@ -5,6 +5,15 @@ FROM solanafoundation/anchor:v0.32.1
 USER root
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
+RUN echo "=== Rust toolchain diagnostics ===" && \
+    which cargo && \
+    which rustc && \
+    cargo --version && \
+    rustc --version && \
+    rustup show && \
+    rustup which cargo && \
+    rustup run 1.89.0 cargo --version
+
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       ca-certificates curl jq git rsync procps coreutils \
       build-essential pkg-config libssl-dev clang libclang-dev \
